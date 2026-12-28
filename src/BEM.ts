@@ -47,15 +47,7 @@ export class BEM{
             return this;
         }
 
-        let classList = this.node.classList
-        let className = `is-${name}`
-
-        if(status){
-            classList.add(className);
-            return this;
-        }
-        
-        classList.remove(className);
+        this.node.classList.toggle(`is-${name}`, status)
         return this;
     }
 
@@ -68,8 +60,8 @@ export class BEM{
         return this;
     }
 
-    element(name:string, root?:HTMLElement){
-        const target = ((root)? this.base : this.node);
+    element(name:string, children?:boolean){
+        const target = ((children)? this.node: this.base);
         if(!target) return;
 
         const base = target.querySelector(`.${this.basename}__${name}`) as HTMLElement;
