@@ -2,16 +2,19 @@
   "name": "versa/components",
   "version": "1.0.0",
   "description": "",
-  "license": "ISC",
+  "license": "MIT",
   "author": "",
   "type": "module",
   "main": "src/public-api.ts",
   "directories": {},
   "scripts": {
-    "build":"node build.js"
+    "build": "node build.js"
   },
   "devDependencies": {
     "esbuild": "^0.18.17",
     "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true
   }
 }
