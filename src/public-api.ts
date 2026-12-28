@@ -35,17 +35,27 @@ export const start = () => {
   }
 
   const componentObserver:MutationCallback = (mutations) => {
-    let update = false;
+    let added = false;
 
     for( let mutation of mutations ){
-      if (mutation.type !== 'childList' || !mutation.addedNodes.length){
-        return;
-      } 
+      if (mutation.type !== 'childList') continue;
+      
+      if( mutation.addedNodes.length ) added = true;
 
-      update = true;
+      if( mutation.removedNodes.length ){
+        for( let removed of mutation.removedNodes ){
+          if( !(removed instanceof HTMLElement) ) continue;
+          if( !removed.dataset['component'] ) continue;
+
+          import( removed.dataset['component'].concat('.js') ).then(module => {
+            const componentDef = module.default as Component;
+            componentDef.remove?.(new BEM(removed))
+          })
+        }
+      }
     }
 
-    if (update) installComponents();
+    if (added) installComponents();
   }
 
   const mutationObserver = new MutationObserver( componentObserver );
