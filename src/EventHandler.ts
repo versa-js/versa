@@ -23,23 +23,21 @@ export class EventHandler {
   emit(type:string, payload?:any){
     const event = new Event(type) as Event & {payload:any};
     event.payload = payload
-    document.body.dispatchEvent(event);
+    window.dispatchEvent(event);
   }
-
 
   addEvent(event:string) {
     if( this.events.indexOf(event) != -1 ) return;
 
-    document.addEventListener(event, event => this.handleEvent(event), true);
+    window.addEventListener(event, event => this.handleEvent(event), true);
     this.events.push(event);
   }
 
   handleEvent(event:Event) {
-    const target = event.target as HTMLElement;
-    if(!target) return;
-    if (!target.tagName || ['HTML'].indexOf(target.tagName) != -1) return;
+    const target = event.target as HTMLElement | Window;
 
-    target == document.body ? this.handleGlobalEvent(event) : this.handleComponentEvent(event);
+    if(!target) return;
+    (target === window) ? this.handleGlobalEvent(event) : this.handleComponentEvent(event);
   }
 
   handleGlobalEvent(event:Event){
@@ -55,7 +53,7 @@ export class EventHandler {
         const component:Component = module.default;
         if(!component.global) return;
         if(!component.global[event.type]) return;
-        component.global[event.type].call( null, new BEM(base, component.name), event);
+        component.global[event.type].call( component, new BEM(base, component.name), (event as Event & {payload:any}).payload);
       })
     }
 
@@ -90,8 +88,11 @@ export class EventHandler {
         })
         .reduce((r,i) => r.concat(i), [])
         .forEach(item => {
-          module.default.element[item.element][event.type].call(
-            null,
+          if(!component.element) return;
+          if(!component.element[item.element]) return;
+          if(!component.element[item.element][event.type]) return;
+          component.element[item.element][event.type].call(
+            component,
             new BEM(base, component.name),
             new BEM(item.target, component.name),
             event
