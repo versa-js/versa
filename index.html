@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "@versa": "/dist/versa.js",
+        "@versa/": "/dist/components/"
+      }
+    }
+  </script>
+  <style>
+    body{
+      width: 100%;
+      height: 100svh;
+    }
+
+    .counter{
+      display: flex;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="counter" data-component="@versa/counter">
+    <div class="counter__sub">SUB</div>
+    <output class="counter__output">0</output>
+    <div class="counter__add">ADD</div>
+  </div>
+
+  <button id="newCounter">New Counter</button>
+  <button id="add">ADD to all</button>
+  
+  <script type="module">
+    import { start, eventHandler } from '@versa'
+
+    console.log({eventHandler})
+
+    start();
+
+    const addnewCounter = () => {
+      const target = document.createElement('div');
+
+      target.innerHTML = /* HTML */`
+<div class="counter" data-component="@versa/counter">
+  <div class="counter__sub">SUB</div>
+  <output class="counter__output">0</output>
+  <div class="counter__add">ADD</div>
+</div>`;
+
+      document.body.appendChild(target);
+    }
+
+    document.getElementById('newCounter')?.addEventListener('click', () => addnewCounter())
+
+    document.getElementById('add')?.addEventListener('click', () => {
+      const event = new Event('add@counter');
+      // event.payload = payload
+      document.body.dispatchEvent(event);
+    })
+  </script>
+</body>
+</html>
