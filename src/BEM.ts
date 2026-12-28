@@ -63,6 +63,11 @@ export class BEM{
         return this.node.classList.contains(`is-${state}`);
     }
 
+    remove(){
+        this.node.remove();
+        return this;
+    }
+
     element(name:string, root?:HTMLElement){
         const target = ((root)? this.base : this.node);
         if(!target) return;
