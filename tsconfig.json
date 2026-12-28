@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",           // código gerado compatível com browsers modernos
+    "module": "ES2020",           // usa ES Modules, suportado no navegador
+    "lib": ["ES2020", "DOM"],     // inclui API do navegador
+    "moduleResolution": "bundler",// resolve imports como o browser faz
+    "strict": true,               // segurança máxima
+    "outDir": "./dist",           // saída dos arquivos JS
+    "rootDir": ".",           // código-fonte TS
+    "noEmitOnError": true,        // não gerar JS se houver erro
+    "isolatedModules": true       // garante compatibilidade com module-based
+  },
+  "include": ["src/public-api.ts"]
+}
