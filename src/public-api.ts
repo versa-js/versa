@@ -1,10 +1,12 @@
 export * from './BEM'
 export * from './Component'
-export * from './EventHandler'
 
 import { BEM } from './BEM'
 import { Component } from './Component'
 import { eventHandler } from './EventHandler'
+
+export const event = eventHandler
+
 
 export const start = () => {
   const installComponents = () => {

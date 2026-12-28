@@ -4,6 +4,28 @@ import { Component } from './Component.js';
 export class EventHandler {
   mutationObserver = null
   events:Array<string> = []
+  external:{[ḱey:string]: CallableFunction[]} = {}
+
+  on(event:string, callback:CallableFunction){
+    this.external[event] = this.external[event] || [];
+    this.external[event].push(callback)
+  }
+
+  off(event:string, callback:CallableFunction){
+    if(!this.external[event]) return;
+
+    const index = this.external[event].indexOf(callback);
+    if( index == -1)return;
+
+    this.external[event].splice(index,1)
+  }
+
+  emit(type:string, payload?:any){
+    const event = new Event(type) as Event & {payload:any};
+    event.payload = payload
+    document.body.dispatchEvent(event);
+  }
+
 
   addEvent(event:string) {
     if( this.events.indexOf(event) != -1 ) return;
@@ -32,9 +54,13 @@ export class EventHandler {
       import(name.concat('.js')).then(module => {
         const component:Component = module.default;
         if(!component.global) return;
+        if(!component.global[event.type]) return;
         component.global[event.type].call( null, new BEM(base, component.name), event);
       })
     }
+
+    if(!this.external[event.type]) return;
+    this.external[event.type].forEach(callback => callback((event as Event & {payload:any}).payload))
   }
 
   handleComponentEvent(event:Event){
